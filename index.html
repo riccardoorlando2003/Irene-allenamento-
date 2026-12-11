@@ -432,6 +432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · piano mezza maratona</p>
 </div>
 
 <script>
@@ -1128,5 +1129,24 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 })();
 </script>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
+<script>
+/* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
+const APPV = "2026-12-11-mezza";
+let checking = false;
+async function checkUpd(){
+  if(checking || !navigator.onLine) return; checking = true;
+  try{
+    const r = await fetch("index.html?fresh="+Date.now(), {cache:"no-store"}); const t = await r.text();
+    const m = /const APPV = "([^"]+)"/.exec(t);
+    if(m && m[1]!==APPV && !sessionStorage.getItem("upd-"+m[1])){
+      sessionStorage.setItem("upd-"+m[1],"1");
+      const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(()=>{});
+      location.reload(); return;
+    }
+  }catch(e){}
+  checking = false;
+}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}); checkUpd();});}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpd(); });
+</script>
 </body></html>
