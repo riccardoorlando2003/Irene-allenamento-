@@ -483,7 +483,7 @@ const HMQ = {
 const HME = {14:[25,""],13:[30,""],12:[30,""],11:[25,""],10:[30,""],9:[35,""],8:[35,""],7:[30,""],6:[35,""],5:[40,""],4:[30,""],3:[40,""],2:[40,""],1:[30,""],0:[20," con 4 allunghi da 20''"]};
 /* domenica: lungo */
 const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[35,""],13:[40,""],12:[45,""],11:[35," con 5 allunghi da 20'' negli ultimi 10'"],10:[50,""],9:[55,""],8:[65,""],7:[45," con 4 allunghi da 20'' negli ultimi 10'"],6:[75,", ultimi 10' a ritmo gara"],5:[85,", ultimi 15' a ritmo gara"],4:[60," con 4 allunghi da 20'' negli ultimi 10'"],3:[95,", ultimi 20' a ritmo gara"],2:[110,""],1:[70,", in mezzo 3 × 5' a ritmo gara"]};
-let NW = 12, HM = false;
+let NW = 12, HM = false, GDAY = 6;
 const wrOf = w => NW - w;
 const hm = w => HM && wrOf(w) <= 15;
 const isTestW = w => w===1 || (hm(w) ? HMTEST.includes(wrOf(w)) : TESTW.includes(w));
@@ -495,7 +495,7 @@ function slotsOf(w){
   if(!hm(w)) return SLOTS;
   const wr = wrOf(w);
   /* settimana della gara: niente gambe in sala, domenica la gara */
-  if(wr===0) return [[0,"C"],[1,"U"],[3,"E"],[6,"G"]];
+  if(wr===0) return [[0,"C"],[1,"U"],[3,"E"],[GDAY,"G"]];
   return wr<=14 ? [[0,"C"],[1,"U"],[2,"A"],[3,"E"],[4,"B"],[6,"L"]] : SLOTS;
 }
 function weekNote(w){
@@ -601,7 +601,7 @@ let S=[], byDate={}, START;
 function buildPlan(){
   START = parse(piano.inizio); S=[]; byDate={};
   const g = dayDiff(START, parse(GARA)), gw = Math.floor(g/7)+1;
-  HM = g>=0 && g%7===6 && gw>=13 && gw<=19; NW = HM ? gw : 12;
+  HM = g>=0 && gw>=13 && gw<=26; NW = HM ? gw : 12; GDAY = g%7;
   for(let w=1;w<=NW;w++) slotsOf(w).forEach(([d,k])=>{ const date=iso(addDays(START,(w-1)*7+d)); const s={id:`${piano.ciclo}-${w}-${d}`,date,w,k}; S.push(s); (byDate[date] ||= []).push(s); });
 }
 const isTest = s => s.k==="G" || (s.k==="C" && isTestW(s.w)) || (SALA.includes(s.k) && isScaricoW(s.w));
@@ -1131,7 +1131,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-11-mezza";
+const APPV = "2026-12-11-mezza2";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
