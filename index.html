@@ -432,7 +432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
-  <p class="note">Versione dell'app: 11 dic 2026 · mezza maratona con vacanza</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · nuove schede gambe</p>
 </div>
 
 <script>
@@ -544,16 +544,17 @@ const EX = {
   alz:{n:"Alzate laterali",d:"U",s:4,lo:10,hi:10,kg:4,rip:10,opt:"in superserie con il lento"},
   dp:{n:"Deltoide posteriore con isometria",d:"U",s:3,lo:15,hi:15,kg:null,rip:15},
   bt:{n:"Bicipiti + tricipiti",d:"U",s:8,lo:8,hi:8,kg:null,rip:8,rt:"(8+8)",opt:"in superserie"},
-  ht:{n:"Hip thrust",d:"A",s:3,lo:8,hi:10,kg:20,rip:8},
+  /* schede gambe aggiornate l'11 dic 2026 (da Ric). A: carichi già in app; B: carichi nuovi, quindi chiavi nuove */
+  ht:{n:"Hip thrust",d:"A",s:4,lo:8,hi:10,kg:20,rip:8},
+  pre:{n:"Pressa",d:"A",s:3,lo:8,hi:10,kg:null,rip:8},
   rdl:{n:"RDL",d:"A",s:3,lo:8,hi:10,kg:24,rip:8,u:"kg totali (12 per lato)"},
-  bul:{n:"Bulgarian (multipower)",d:"A",s:2,lo:10,hi:12,kg:10,rip:10,u:"kg totali"},
-  hpx:{n:"Hyper extension",d:"A",s:2,lo:15,hi:20,kg:5,rip:15},
+  bul:{n:"Bulgari",d:"A",s:2,lo:8,hi:10,kg:10,rip:8,u:"kg totali"},
   lc:{n:"Leg curl",d:"A",s:3,lo:10,hi:12,kg:18,rip:10},
-  pen:{n:"Pendulum",d:"B",s:3,lo:8,hi:12,kg:10,rip:10},
-  step:{n:"Step up",d:"B",s:3,lo:10,hi:12,kg:5,rip:10,u:"kg totali (2,5 + 2,5)"},
-  sq:{n:"Squat multipower stance avanzata",d:"B",s:2,lo:10,hi:12,kg:5,rip:12,u:"kg totali",opt:"eventuale, si alterna al pendulum"},
-  cge:{n:"Cable glute extension",d:"B",s:2,lo:12,hi:15,kg:null,rip:12},
-  abd:{n:"Abduzioni",d:"B",s:2,lo:15,hi:20,kg:null,rip:15}
+  abd2:{n:"Abduzioni",d:"B",s:3,lo:10,hi:12,kg:60,rip:10},
+  sq2:{n:"Squat",d:"B",s:4,lo:5,hi:5,kg:70,rip:5},
+  step2:{n:"Step up",d:"B",s:3,lo:10,hi:10,kg:35,rip:10},
+  htb:{n:"Hip thrust",d:"B",s:3,lo:10,hi:10,rt:"(5+5)",kg:20,rip:10},
+  sl:{n:"Slanci",d:"B",s:3,lo:12,hi:12,kg:20,rip:12}
 };
 const EXK = Object.keys(EX);
 
@@ -575,6 +576,8 @@ function profilo(){
     ["t3k","peso"].forEach(k=>{ if(m[k]!=null && !isNaN(m[k])){ p[k]=+m[k]; when[k]=m.data; } });
     if(m.ex) Object.entries(m.ex).forEach(([k,v])=>{ if(!EX[k]||!v) return; if(v.kg!=null) p.ex[k].kg=+v.kg; if(v.rip!=null) p.ex[k].rip=+v.rip; when.ex[k]=m.data; });
   });
+  /* hip thrust della B: se non è mai stato cambiato, parte dal carico dell'hip thrust della A */
+  if(!when.ex.htb) p.ex.htb.kg = p.ex.ht.kg;
   p.when = when; return p;
 }
 let P = profilo();
@@ -1140,7 +1143,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-11-vacanza";
+const APPV = "2026-12-11-gambe";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
