@@ -432,7 +432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
-  <p class="note">Versione dell'app: 11 dic 2026 · nuove schede gambe</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · lunghi fino a 2h05</p>
 </div>
 
 <script>
@@ -482,9 +482,9 @@ const HMQ = {
   0:["10' facili + 2 × (5' ritmo gara + 2' facili) + 5' facili",29]
 };
 /* giovedì: corsa facile breve */
-const HME = {14:[25,""],13:[30,""],12:[30,""],11:[30,""],10:[30,""],9:[35,""],8:[35,""],7:[35,""],6:[35,""],5:[40,""],4:[30,""],3:[40,""],2:[40,""],1:[30,""],0:[20," con 4 allunghi da 20''"]};
+const HME = {14:[25,""],13:[30,""],12:[30,""],11:[30,""],10:[35,""],9:[40,""],8:[40,""],7:[45,""],6:[45,""],5:[50,""],4:[35,""],3:[50,""],2:[50,""],1:[35,""],0:[20," con 4 allunghi da 20''"]};
 /* domenica: lungo */
-const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[40,""],13:[45,""],12:[45,""],11:[40,""],10:[50,""],9:[55,""],8:[65,""],7:[75,", ultimi 10' a ritmo gara"],6:[85,", ultimi 15' a ritmo gara"],5:[90,""],4:[60," con 4 allunghi da 20'' negli ultimi 10'"],3:[95,", ultimi 20' a ritmo gara"],2:[110,""],1:[70,", in mezzo 3 × 5' a ritmo gara"]};
+const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[40,""],13:[45,""],12:[45,""],11:[40,""],10:[55,""],9:[65,""],8:[75,""],7:[85,", ultimi 10' a ritmo gara"],6:[95,", ultimi 15' a ritmo gara"],5:[105,""],4:[70," con 4 allunghi da 20'' negli ultimi 10'"],3:[115,", ultimi 20' a ritmo gara"],2:[125,""],1:[75,", in mezzo 3 × 5' a ritmo gara"]};
 let NW = 12, HM = false, GDAY = 6;
 const wrOf = w => NW - w;
 const hm = w => HM && wrOf(w) <= 15;
@@ -511,7 +511,7 @@ function weekNote(w){
   if(wr===10) return "test 3 km";
   if(wr===1) return "scarico pre-gara";
   if(HMTEST.includes(wr)) return "scarico e test";
-  if(wr===2) return "lungo più lungo";
+  if(wr===2) return "lungo più lungo: 2h05";
   return "";
 }
 function phaseName(w){
@@ -722,7 +722,7 @@ function badges(){
     ["3 settimane di fila", rec>=3],["25 sedute", nd>=25],["6 settimane di fila", rec>=6],["Tutti i test", allTests],["Ciclo completato", nd>=Math.round(S.length*.8)]
   ].concat(HM ? [
     ["Primo lungo da 1 ora", S.some(r=>r.k==="L"&&done[r.id]&&longOf(r.w)[0]>=60)],
-    ["Lungo da 1h50", S.some(r=>r.k==="L"&&done[r.id]&&longOf(r.w)[0]>=110)],
+    ["Lungo da 2 ore", S.some(r=>r.k==="L"&&done[r.id]&&longOf(r.w)[0]>=120)],
     ["Mezza maratona", S.some(r=>r.k==="G"&&done[r.id])]
   ] : []);
 }
@@ -1143,7 +1143,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-11-gambe";
+const APPV = "2026-12-12-lunghi";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
