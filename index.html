@@ -432,7 +432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
-  <p class="note">Versione dell'app: 11 dic 2026 · piano mezza maratona</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · mezza maratona con vacanza</p>
 </div>
 
 <script>
@@ -464,14 +464,16 @@ const SALA = ["U","A","B"];
    Le ultime 16 settimane sono contate all'indietro dalla gara (wr = settimane alla gara, 0 = settimana della gara):
    lunedì qualità, giovedì corsa facile (nuova), domenica lungo che sale fino a 1h50 due settimane prima. */
 const GARA = "2027-04-04", HMKM = 21.0975;
-const HMTEST = [15,11,7,4], HMSCARICO = [15,11,7,4,1,0];
+const HMTEST = [15,10,4], HMSCARICO = [15,11,4,1,0];
+/* vacanza di Irene: in questi giorni niente allenamenti (dal 29 dic 2026 al 12 gen 2027 compresi) */
+const VAC = ["2026-12-29","2027-01-12"];
+const inVac = s => s>=VAC[0] && s<=VAC[1];
 const HMQ = {
   14:["10' facili + 5 × (3' sostenuto + 2' facili) + 5' facili",40],
   13:["10' facili + 4 × (4' sostenuto + 2' facili) + 5' facili",39],
-  12:["10' facili + 3 × (6' sostenuto + 2' facili) + 5' facili",39],
-  10:["10' facili + 3 × (8' medio + 2' facili) + 5' facili",45],
-  9:["10' facili + 6 × (3' sostenuto + 2' facili) + 5' facili",45],
-  8:["10' facili + 2 × (15' ritmo gara + 3' facili) + 5' facili",51],
+  9:["10' facili + 5 × (3' sostenuto + 2' facili) + 5' facili",40],
+  8:["10' facili + 3 × (8' medio + 2' facili) + 5' facili",45],
+  7:["10' facili + 2 × (15' ritmo gara + 3' facili) + 5' facili",51],
   6:["10' facili + 5 × (5' sostenuto + 2' facili) + 5' facili",50],
   5:["10' facili + 30' a ritmo gara + 5' facili",45],
   3:["10' facili + 4 × (6' sostenuto + 2' facili) + 5' facili",47],
@@ -480,9 +482,9 @@ const HMQ = {
   0:["10' facili + 2 × (5' ritmo gara + 2' facili) + 5' facili",29]
 };
 /* giovedì: corsa facile breve */
-const HME = {14:[25,""],13:[30,""],12:[30,""],11:[25,""],10:[30,""],9:[35,""],8:[35,""],7:[30,""],6:[35,""],5:[40,""],4:[30,""],3:[40,""],2:[40,""],1:[30,""],0:[20," con 4 allunghi da 20''"]};
+const HME = {14:[25,""],13:[30,""],12:[30,""],11:[30,""],10:[30,""],9:[35,""],8:[35,""],7:[35,""],6:[35,""],5:[40,""],4:[30,""],3:[40,""],2:[40,""],1:[30,""],0:[20," con 4 allunghi da 20''"]};
 /* domenica: lungo */
-const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[35,""],13:[40,""],12:[45,""],11:[35," con 5 allunghi da 20'' negli ultimi 10'"],10:[50,""],9:[55,""],8:[65,""],7:[45," con 4 allunghi da 20'' negli ultimi 10'"],6:[75,", ultimi 10' a ritmo gara"],5:[85,", ultimi 15' a ritmo gara"],4:[60," con 4 allunghi da 20'' negli ultimi 10'"],3:[95,", ultimi 20' a ritmo gara"],2:[110,""],1:[70,", in mezzo 3 × 5' a ritmo gara"]};
+const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[40,""],13:[45,""],12:[45,""],11:[40,""],10:[50,""],9:[55,""],8:[65,""],7:[75,", ultimi 10' a ritmo gara"],6:[85,", ultimi 15' a ritmo gara"],5:[90,""],4:[60," con 4 allunghi da 20'' negli ultimi 10'"],3:[95,", ultimi 20' a ritmo gara"],2:[110,""],1:[70,", in mezzo 3 × 5' a ritmo gara"]};
 let NW = 12, HM = false, GDAY = 6;
 const wrOf = w => NW - w;
 const hm = w => HM && wrOf(w) <= 15;
@@ -503,6 +505,10 @@ function weekNote(w){
   if(!hm(w)) return WNOTE[w];
   const wr = wrOf(w);
   if(wr===0) return "settimana della gara";
+  if(wr===13) return "dal 29 in vacanza";
+  if(wr===12) return "vacanza";
+  if(wr===11) return "ripresa dopo la vacanza";
+  if(wr===10) return "test 3 km";
   if(wr===1) return "scarico pre-gara";
   if(HMTEST.includes(wr)) return "scarico e test";
   if(wr===2) return "lungo più lungo";
@@ -511,6 +517,7 @@ function weekNote(w){
 function phaseName(w){
   if(!hm(w)) return phaseOf(Math.min(w,12))[2];
   const wr = wrOf(w);
+  if(wr===12) return "Vacanza";
   return wr>=15 ? "Base" : wr>=11 ? "Costruzione" : wr>=7 ? "Sviluppo" : wr>=2 ? "Specifico mezza" : "Avvicinamento alla gara";
 }
 const RESTTXT = {3:"Riposo. Se vuoi: camminata facile o mobilità",5:"Riposo. Se preferisci, la corsa del weekend puoi farla oggi invece di domenica"};
@@ -602,7 +609,7 @@ function buildPlan(){
   START = parse(piano.inizio); S=[]; byDate={};
   const g = dayDiff(START, parse(GARA)), gw = Math.floor(g/7)+1;
   HM = g>=0 && gw>=13 && gw<=26; NW = HM ? gw : 12; GDAY = g%7;
-  for(let w=1;w<=NW;w++) slotsOf(w).forEach(([d,k])=>{ const date=iso(addDays(START,(w-1)*7+d)); const s={id:`${piano.ciclo}-${w}-${d}`,date,w,k}; S.push(s); (byDate[date] ||= []).push(s); });
+  for(let w=1;w<=NW;w++) slotsOf(w).forEach(([d,k])=>{ const date=iso(addDays(START,(w-1)*7+d)); if(HM && inVac(date)) return; const s={id:`${piano.ciclo}-${w}-${d}`,date,w,k}; S.push(s); (byDate[date] ||= []).push(s); });
 }
 const isTest = s => s.k==="G" || (s.k==="C" && isTestW(s.w)) || (SALA.includes(s.k) && isScaricoW(s.w));
 const kcls = s => isTest(s) ? "T" : (s.k==="C"||s.k==="L"||s.k==="E") ? "C" : "F";
@@ -667,7 +674,8 @@ function detail(s){
   } else if(s.k==="E"){
     R.push(["Facile · 3–4/10", Z.facile()+"/km"]);
     if(HME[wrOf(s.w)][1]) R.push(["Allunghi · 8/10", Z.allungo()+"/km"]);
-    tip.push("Corsa di recupero tra le due sedute di gambe: davvero facile. Se le gambe sono pesanti dal Lower A, accorciala o falla in bici/ellittica.");
+    if(wrOf(s.w)===11) tip.push("Prima corsa dopo la vacanza: piano, ascolta le gambe. Lunedì prossimo il test 3 km dice da dove ripartiamo.");
+    else tip.push("Corsa di recupero tra le due sedute di gambe: davvero facile. Se le gambe sono pesanti dal Lower A, accorciala o falla in bici/ellittica.");
   } else if(s.k==="G"){
     const gp = hmPace();
     R.push(["Stima arrivo", mmss(hmTime())],["Primi 5 km", "circa "+mmss(gp*1.03)+"/km"],["Dal 5° al 18° km", Z.gara()+"/km"],["Ultimi 3 km", "a sensazione"]);
@@ -730,6 +738,7 @@ function sessHTML(s, big){
   </div>`;
 }
 function restText(d){
+  if(HM && inVac(iso(d))) return "In vacanza: niente in programma. Buone vacanze!";
   if(HM && iso(d)===iso(addDays(parse(GARA),-1))) return "Riposo. Prepara pettorale, scarpe e vestiti; a cena un bel piatto di pasta o riso e a letto presto";
   return ((HM && dayDiff(START,d) >= (NW-15)*7 ? RESTHM : RESTTXT)[dow(d)]) || "Niente in programma";
 }
@@ -805,7 +814,7 @@ function renderRace(){
     tile("Stima arrivo",mmss(hmTime()),"","dal test 3 km") +
     tile("Ritmo gara",mmss(hmPace()),"/km","partenza più piano") +
     tile("Lungo max",maxFatto?hmin(maxFatto):"—","","obiettivo "+hmin(maxPiano));
-  document.getElementById("racenote").textContent = "Tre corse a settimana: lunedì qualità, giovedì facile, domenica il lungo. La sala resta com'è; nelle settimane di scarico e nell'ultima si alleggerisce. La stima si aggiorna a ogni test 3 km.";
+  document.getElementById("racenote").textContent = "Tre corse a settimana: lunedì qualità, giovedì facile, domenica il lungo. Dal 29 dicembre al 12 gennaio vacanza, poi si riparte piano. La sala resta com'è; nelle settimane di scarico e nell'ultima si alleggerisce. La stima si aggiorna a ogni test 3 km.";
 }
 
 /* ---------- alimentazione (dal PDF "Piano alimentare Irene – 1.500 kcal") ---------- */
@@ -1131,7 +1140,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-11-mezza2";
+const APPV = "2026-12-11-vacanza";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
