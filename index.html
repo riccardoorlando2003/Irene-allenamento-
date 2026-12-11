@@ -432,7 +432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
-  <p class="note">Versione dell'app: 11 dic 2026 · lunghi fino a 2h05</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · lunghi fino a 2h05, da domenica 13</p>
 </div>
 
 <script>
@@ -482,23 +482,24 @@ const HMQ = {
   0:["10' facili + 2 × (5' ritmo gara + 2' facili) + 5' facili",29]
 };
 /* giovedì: corsa facile breve */
-const HME = {14:[25,""],13:[30,""],12:[30,""],11:[30,""],10:[35,""],9:[40,""],8:[40,""],7:[45,""],6:[45,""],5:[50,""],4:[35,""],3:[50,""],2:[50,""],1:[35,""],0:[20," con 4 allunghi da 20''"]};
+const HME = {15:[30,""],14:[35,""],13:[30,""],12:[30,""],11:[30,""],10:[35,""],9:[40,""],8:[40,""],7:[45,""],6:[45,""],5:[50,""],4:[35,""],3:[50,""],2:[50,""],1:[35,""],0:[20," con 4 allunghi da 20''"]};
 /* domenica: lungo */
-const HML = {15:[25," con 4 allunghi da 20'' negli ultimi 10'"],14:[40,""],13:[45,""],12:[45,""],11:[40,""],10:[55,""],9:[65,""],8:[75,""],7:[85,", ultimi 10' a ritmo gara"],6:[95,", ultimi 15' a ritmo gara"],5:[105,""],4:[70," con 4 allunghi da 20'' negli ultimi 10'"],3:[115,", ultimi 20' a ritmo gara"],2:[125,""],1:[75,", in mezzo 3 × 5' a ritmo gara"]};
+/* 16 = domenica 13 dic: il piano più ampio parte da qui (chiesto da Ric l'11 dic) */
+const HML = {16:[40,""],15:[45,""],14:[55,""],13:[55,""],12:[45,""],11:[40,""],10:[55,""],9:[65,""],8:[75,""],7:[85,", ultimi 10' a ritmo gara"],6:[95,", ultimi 15' a ritmo gara"],5:[105,""],4:[70," con 4 allunghi da 20'' negli ultimi 10'"],3:[115,", ultimi 20' a ritmo gara"],2:[125,""],1:[75,", in mezzo 3 × 5' a ritmo gara"]};
 let NW = 12, HM = false, GDAY = 6;
 const wrOf = w => NW - w;
 const hm = w => HM && wrOf(w) <= 15;
 const isTestW = w => w===1 || (hm(w) ? HMTEST.includes(wrOf(w)) : TESTW.includes(w));
 const isScaricoW = w => hm(w) ? HMSCARICO.includes(wrOf(w)) : SCARICO.includes(w);
 const qOf = w => hm(w) ? HMQ[wrOf(w)] : RUN[w];
-const longOf = w => hm(w) ? HML[wrOf(w)] : LONG[w];
+const longOf = w => (HM && HML[wrOf(w)]) ? HML[wrOf(w)] : LONG[w];
 const hmin = m => m < 60 ? m+"'" : Math.floor(m/60)+"h"+(m%60 ? String(m%60).padStart(2,"0") : "");
 function slotsOf(w){
   if(!hm(w)) return SLOTS;
   const wr = wrOf(w);
   /* settimana della gara: niente gambe in sala, domenica la gara */
   if(wr===0) return [[0,"C"],[1,"U"],[3,"E"],[GDAY,"G"]];
-  return wr<=14 ? [[0,"C"],[1,"U"],[2,"A"],[3,"E"],[4,"B"],[6,"L"]] : SLOTS;
+  return wr<=15 ? [[0,"C"],[1,"U"],[2,"A"],[3,"E"],[4,"B"],[6,"L"]] : SLOTS;
 }
 function weekNote(w){
   if(w===1) return "test iniziali";
@@ -618,7 +619,7 @@ const isTest = s => s.k==="G" || (s.k==="C" && isTestW(s.w)) || (SALA.includes(s
 const kcls = s => isTest(s) ? "T" : (s.k==="C"||s.k==="L"||s.k==="E") ? "C" : "F";
 function label(s){
   if(s.k==="C") return isTest(s) ? "Test corsa" : "Corsa";
-  if(s.k==="L") return hm(s.w) && wrOf(s.w)<=14 ? "Lungo" : "Corsa facile";
+  if(s.k==="L") return HM && wrOf(s.w)<=16 ? "Lungo" : "Corsa facile";
   if(s.k==="E") return "Corsa facile";
   if(s.k==="G") return "Gara";
   return isTest(s) ? "Scarico e controllo" : "Sala";
@@ -670,7 +671,7 @@ function detail(s){
     R.push(["Facile · 3–4/10", Z.facile()+"/km"]);
     if(/ritmo gara/.test(x)) R.push(["Ritmo gara mezza · 6/10", Z.gara()+"/km"]);
     if(/allunghi/.test(x)) R.push(["Allunghi · 8/10", Z.allungo()+"/km"]);
-    if(hm(s.w) && wrOf(s.w)<=14){
+    if(HM && wrOf(s.w)<=16){
       R.push(["Distanza indicativa", "circa "+String(Math.round(m*60/(pace()*1.22)*2)/2).replace(".",",")+" km"]);
       tip.push(m>=60 ? "Prova le cose della gara: colazione 2-3 ore prima, acqua ogni 20-25' e, se pensi di usarli, un gel dopo 45' e uno dopo 1h30. Il giorno della gara niente di nuovo." : "Il lungo è la seduta più importante della settimana: ritmo di chiacchiera dall'inizio alla fine, conta il tempo in piedi, non la velocità.");
     } else tip.push("Tutta a ritmo di chiacchiera, senza guardare troppo l'orologio. Se all'inizio non riesci a correre di fila, alterna 2' di corsa e 1' di cammino.");
@@ -807,7 +808,7 @@ function renderRace(){
   card.hidden = !HM; if(!HM) return;
   const g = parse(GARA), left = dayDiff(today, g);
   const gs = S.find(r=>r.k==="G"), fatta = gs && done[gs.id];
-  const lunghi = S.filter(r=>r.k==="L" && hm(r.w) && wrOf(r.w)<=14);
+  const lunghi = S.filter(r=>r.k==="L" && HM && wrOf(r.w)<=16);
   const maxFatto = Math.max(0, ...lunghi.filter(r=>done[r.id]).map(r=>longOf(r.w)[0]));
   const maxPiano = Math.max(...lunghi.map(r=>longOf(r.w)[0]));
   const tile = (l,v,u,d) => `<div class="tile"><div class="l">${l}</div><div class="v num">${v}<small>${u}</small></div><div class="d">${d}</div></div>`;
@@ -1143,7 +1144,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-12-lunghi";
+const APPV = "2026-12-12-lunghi13";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
