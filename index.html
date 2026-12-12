@@ -487,7 +487,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="what" id="yaywhat"></div>
     </div>
   </div>
-  <p class="note">Versione dell'app: 11 dic 2026 · festa a ogni spunta</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · festa a ogni spunta, niente test il 14</p>
 </div>
 
 <script>
@@ -519,11 +519,13 @@ const SALA = ["U","A","B"];
    Le ultime 16 settimane sono contate all'indietro dalla gara (wr = settimane alla gara, 0 = settimana della gara):
    lunedì qualità, giovedì corsa facile (nuova), domenica lungo che sale fino a 1h50 due settimane prima. */
 const GARA = "2027-04-04", HMKM = 21.0975;
-const HMTEST = [15,10,4], HMSCARICO = [15,11,4,1,0];
+const HMTEST = [10,4], HMSCARICO = [15,11,4,1,0];
 /* vacanza di Irene: in questi giorni niente allenamenti (dal 29 dic 2026 al 12 gen 2027 compresi) */
 const VAC = ["2026-12-29","2027-01-12"];
 const inVac = s => s>=VAC[0] && s<=VAC[1];
 const HMQ = {
+  /* 15 = lunedì 14 dic: il test 3 km Irene l'ha già fatto la settimana prima */
+  15:["10' facili + 4 × (3' sostenuto + 2' facili) + 5' facili",35],
   14:["10' facili + 5 × (3' sostenuto + 2' facili) + 5' facili",40],
   13:["10' facili + 4 × (4' sostenuto + 2' facili) + 5' facili",39],
   9:["10' facili + 5 × (3' sostenuto + 2' facili) + 5' facili",40],
@@ -561,6 +563,7 @@ function weekNote(w){
   if(!hm(w)) return WNOTE[w];
   const wr = wrOf(w);
   if(wr===0) return "settimana della gara";
+  if(wr===15) return "scarico in sala";
   if(wr===13) return "dal 29 in vacanza";
   if(wr===12) return "vacanza";
   if(wr===11) return "ripresa dopo la vacanza";
@@ -1303,7 +1306,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-12-festa";
+const APPV = "2026-12-12-notest14";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
