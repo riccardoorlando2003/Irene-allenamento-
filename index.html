@@ -286,6 +286,46 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sup small{display:block;color:var(--muted);font-size:12px}
 .sup b{white-space:nowrap;text-align:right}
 @media (max-width:360px){.macro{grid-template-columns:1fr}.seg{font-size:12px}}
+/* festa: schermata di congratulazioni quando spunta una casella */
+.yay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:28px 22px;color:#5A1436;overflow:hidden;opacity:0;transition:opacity .4s ease;
+  background:radial-gradient(60% 40% at 15% 10%,#FFE6F0 0%,transparent 70%),radial-gradient(50% 35% at 90% 85%,#FF7FB0 0%,transparent 70%),linear-gradient(165deg,#FFD3E4 0%,#FFAACB 45%,#FF77A9 100%)}
+.yay.on{opacity:1}
+.yay::before,.yay::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;pointer-events:none}
+.yay::before{width:260px;height:260px;background:#FFF0F6;top:-60px;right:-70px}
+.yay::after{width:300px;height:300px;background:#FF5C9A;bottom:-110px;left:-90px;opacity:.35}
+.yay canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.yay .hearts{position:absolute;inset:0;pointer-events:none}
+.yay .hearts i{position:absolute;bottom:-40px;width:var(--s);height:var(--s);color:var(--c);animation:yayup var(--t) cubic-bezier(.3,.6,.4,1) var(--dl) forwards;opacity:0;filter:drop-shadow(0 2px 4px #c2185b33)}
+.yay .hearts svg,.yay .spark svg{width:100%;height:100%;fill:currentColor;display:block}
+@keyframes yayup{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-115vh) rotate(var(--r)) scale(1);opacity:0}}
+.yay .spark{position:absolute;width:var(--s);height:var(--s);color:#fff;animation:yaytw 2.4s ease-in-out var(--dl) infinite;opacity:0;pointer-events:none}
+@keyframes yaytw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.yay .box{position:relative;width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:64px 24px 26px;margin-top:40px;
+  box-shadow:0 24px 60px -18px #C2185B88,0 2px 0 #fff inset;transform:translateY(30px) scale(.9);transition:transform .6s cubic-bezier(.2,1.35,.4,1)}
+.yay.on .box{transform:none}
+.yay .big{position:absolute;top:-52px;left:50%;margin-left:-52px;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#FF9CC2 0%,#FF4F8E 55%,#E0306F 100%);box-shadow:0 14px 30px -8px #D81B60aa,0 0 0 8px rgba(255,255,255,.7)}
+.yay .big::before,.yay .big::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #FF6FA5;animation:yayring 2s ease-out infinite}
+.yay .big::after{animation-delay:1s}
+@keyframes yayring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.yay .big svg{width:52px;height:52px;fill:currentColor;animation:yaybeat 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 3px #9e0f4a55)}
+@keyframes yaybeat{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.yay .sub{font:700 13px var(--body);letter-spacing:.22em;text-transform:uppercase;color:#E2457F}
+.yay h2{font-family:var(--display);font-size:46px;line-height:.95;letter-spacing:.005em;margin:0;
+  background:linear-gradient(90deg,#B0154F,#FF4F8E 60%,#C2185B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.yay .sep{display:flex;align-items:center;gap:8px;width:70%;color:#FF77A9;margin:4px 0}
+.yay .sep::before,.yay .sep::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#FF9EC4,transparent)}
+.yay .sep svg{width:14px;height:14px;fill:currentColor}
+.yay .msg{font:italic 400 19px/1.45 Georgia,"Times New Roman",serif;margin:0;color:#5A1436;text-wrap:pretty}
+.yay .ans{font:700 18px/1.4 var(--body);color:#D81B60;margin:2px 0 0;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .5s ease,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.yay .ans.show{opacity:1;transform:none}
+.yay .what{margin-top:8px;font-size:12.5px;color:#A0406B;background:#FFE3EE;border-radius:99px;padding:6px 14px;max-width:100%}
+.yay .what:empty{display:none}
+.yay .x{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#E2457F;font:400 30px/1 var(--body);display:grid;place-items:center;cursor:pointer;z-index:3;padding:0;text-decoration:none;box-shadow:0 6px 18px -6px #C2185B88}
+.yay .x:focus-visible{outline:3px solid #C2185B;outline-offset:2px}
+@media (max-width:360px){.yay h2{font-size:38px}.yay .msg{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.yay .big svg,.yay .big::before,.yay .big::after,.yay .spark{animation:none}.yay .hearts i{animation-duration:6s}}
 </style>
 
 <div class="wrap">
@@ -432,7 +472,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <p class="note" id="savenote">Caricamento…</p>
-  <p class="note">Versione dell'app: 11 dic 2026 · lunghi fino a 2h05, da domenica 13</p>
+  <div class="yay" id="yay" role="dialog" aria-modal="true" aria-labelledby="yayh" hidden>
+    <canvas id="yaycv" aria-hidden="true"></canvas>
+    <div class="hearts" id="yayhearts" aria-hidden="true"></div>
+    <button type="button" class="x" id="yayx" aria-label="Chiudi">×</button>
+    <span class="spark" style="left:8%;top:18%;--s:18px;--dl:0s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:85%;top:12%;--s:14px;--dl:0.6s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:78%;top:40%;--s:20px;--dl:1.2s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:12%;top:62%;--s:16px;--dl:0.3s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:90%;top:70%;--s:14px;--dl:1.6s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:30%;top:8%;--s:12px;--dl:0.9s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:60%;top:88%;--s:18px;--dl:0.4s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span><span class="spark" style="left:5%;top:88%;--s:12px;--dl:1.9s"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 3.6 9.2 12 12-8.4 2.8-11.2 5.6-12 12-.8-6.4-3.6-9.2-12-12 8.4-2.8 11.2-5.6 12-12z"/></svg></span>
+    <div class="box">
+      <div class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></div>
+      <div class="sub">Congratulazioni!</div>
+      <h2 id="yayh">Sei stata bravissima</h2>
+      <div class="sep" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></div>
+      <p class="msg" id="yaymsg"></p>
+      <p class="ans" id="yayans" aria-live="polite"></p>
+      <div class="what" id="yaywhat"></div>
+    </div>
+  </div>
+  <p class="note">Versione dell'app: 11 dic 2026 · festa a ogni spunta</p>
 </div>
 
 <script>
@@ -1076,9 +1131,113 @@ function toggleMeal(mk,on){
   if(pcol) pcol.doc(todayIso).set(p).catch(()=>{});
 }
 
+/* ---------- festa: congratulazioni a tutto schermo con fuochi d'artificio e cuoricini ---------- */
+const DOLCI = [
+  ["Cosa fa una polpetta dopo l'allenamento?", "Si tuffa nel sugo per il defaticamento."],
+  ["Perché il pulcino si alza sempre presto per correre?", "Perché vuole arrivare prima del gallo."],
+  ["Qual è lo sport preferito delle polpette?", "Il rotolamento libero, specialità discesa."],
+  ["Come si chiama un pulcino che fa la mezza maratona?", "Un pio-niere."],
+  ["Perché le polpette non litigano mai?", "Perché sono tutte nella stessa salsa."],
+  ["Che cosa dice un pulcino quando finisce il lungo?", "Pio pio... ma soprattutto: puff puff."],
+  ["Qual è il segreto di una polpetta perfetta?", "La costanza: girala, girala e girala ancora. Come te con gli allenamenti."],
+  ["Dove vanno in vacanza i pulcini?", "Alle Canarie, ovviamente."],
+  ["Come fa una polpetta a restare in forma?", "Squat nel tegame e affondi nel sugo."],
+  ["Perché il pulcino ha portato una matita alla gara?", "Per segnare il suo record personale."],
+  ["Cosa ordina una polpetta al bar?", "Un sugo lungo, senza schiuma."],
+  ["Qual è il colmo per un pulcino?", "Avere la pelle d'oca."],
+  ["Perché la polpetta è andata dal dottore?", "Si sentiva un po' sfritta."],
+  ["Come si allena un pulcino per la mezza?", "Un passettino alla volta, ma tantissimi passettini."],
+  ["Cosa sogna una polpetta di notte?", "Una vasca idromassaggio di sugo e basilico."],
+  ["Perché i pulcini non giocano a nascondino?", "Perché pigolano appena li cerchi."],
+  ["Qual è il riscaldamento preferito delle polpette?", "Dieci minuti a fuoco lento."],
+  ["Che lavoro fa il papà del pulcino?", "Il gallo-ttatore: fa le telecronache all'alba."],
+  ["Come si chiama una polpetta che corre tantissimo?", "Una polpetta da maratona: impanata di grinta."],
+  ["Perché il pulcino attraversa la strada?", "Per arrivare dall'altra parte e spuntare la casella."],
+  ["Cosa dice la polpetta al piatto di spaghetti?", "Ti voglio bene, ma tu mi avvolgi troppo."],
+  ["Qual è la musica preferita dei pulcini?", "Il pio-pop."],
+  ["Perché le polpette sono sempre di buon umore?", "Perché sono tonde: non hanno spigoli."],
+  ["Che cosa mangia un pulcino prima della gara?", "Una colazione da campione: tre semini e un sorso d'acqua."],
+  ["Come fa una polpetta a fare stretching?", "Si allunga nel sugo, ma solo un pochino."],
+  ["Qual è il numero di telefono dei pulcini?", "Pio-tre-tre, pio-sette, pio-uno."],
+  ["Perché la polpetta non va mai in palestra il lunedì?", "Perché il lunedì è giorno di ragù."],
+  ["Cosa fa un pulcino quando vede una pozzanghera?", "Ci salta dentro: anche questo è un allenamento."],
+  ["Qual è il superpotere di una polpetta?", "Rendere felice chiunque in tre secondi."],
+  ["Come si chiama un pulcino che non si ferma mai?", "Pio-dinamico."],
+  ["Perché la polpetta guarda sempre l'orologio?", "Per non cuocere oltre il tempo previsto, come un vero atleta."],
+  ["Cosa dice la mamma chioccia ai pulcini prima della corsa?", "Piano all'inizio, forte alla fine, e niente beccate."],
+  ["Qual è il piatto preferito di un maratoneta?", "Polpette al sugo: tonde come le medaglie."],
+  ["Perché il pulcino porta gli occhiali da sole?", "Perché il suo futuro è luminosissimo."],
+  ["Che differenza c'è tra una polpetta e te?", "Nessuna: tutte e due siete irresistibili."],
+  ["Come fa un pulcino a dire 'brava'?", "Pio-pio-pio, che in pulcinese vuol dire: fortissima!"],
+  ["Cosa fa una polpetta quando è stanca?", "Si mette a riposare sul cuscino di purè."],
+  ["Perché le polpette vanno sempre in coppia?", "Perché insieme si rotola meglio."],
+  ["Qual è il sogno di ogni pulcino?", "Diventare grande e correre una mezza maratona, proprio come te."],
+  ["Che cosa c'è di più tenero di un pulcino?", "Un pulcino che mangia una polpetta al sugo."]
+];
+const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+/* battute su polpette, pulcini e simili: domanda, poi la risposta dopo un attimo. Una diversa ogni volta: li usa tutti prima di ripeterne uno */
+function nextDolce(){
+  let left = lsGet("ir-battute", []).filter(i=>i<DOLCI.length);
+  if(!left.length){ left = DOLCI.map((_,i)=>i); const last = lsGet("ir-battuta-ult", -1); if(left.length>1) left = left.filter(i=>i!==last); }
+  const i = left.splice(Math.floor(Math.random()*left.length),1)[0];
+  lsSet("ir-battute", left); lsSet("ir-battuta-ult", i);
+  return DOLCI[i];
+}
+let yayRaf = 0, yayLast = null;
+function celebrate(what){
+  const el = document.getElementById("yay");
+  yayLast = document.activeElement;
+  const [dq, da] = nextDolce(), ans = document.getElementById("yayans");
+  document.getElementById("yaymsg").textContent = dq;
+  ans.textContent = da; ans.classList.remove("show"); clearTimeout(ans._t); ans._t = setTimeout(()=>ans.classList.add("show"), 1800);
+  document.getElementById("yaywhat").textContent = what || "";
+  el.hidden = false; requestAnimationFrame(()=>el.classList.add("on"));
+  document.body.style.overflow = "hidden";
+  document.getElementById("yayx").focus({preventScroll:true});
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // cuoricini
+  const cols = ["#FFFFFF","#FF4F8E","#E0306F","#FFF0F6","#FF2D6F","#FFC1D9"];
+  document.getElementById("yayhearts").innerHTML = [...Array(calm?10:28)].map(()=>{
+    const s = 14+Math.random()*26;
+    return `<i style="left:${Math.random()*100}%;--s:${s}px;--c:${cols[Math.floor(Math.random()*cols.length)]};--t:${3.5+Math.random()*3}s;--dl:${Math.random()*2.5}s;--dx:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*80}deg">${HEART}</i>`;
+  }).join("");
+  // fuochi d'artificio
+  const cv = document.getElementById("yaycv"), cx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio||1);
+  const W = cv.width = innerWidth*dpr, H = cv.height = innerHeight*dpr;
+  let parts = [], rockets = [], t0 = performance.now(), nextAt = 0;
+  const pal = ["#E0306F","#FFFFFF","#FF2D6F","#C2185B","#FFD166","#B23BD6","#FF6FA5"];
+  const burst = (x,y)=>{ const c = pal[Math.floor(Math.random()*pal.length)], n = calm?24:60, heart = Math.random()<.35;
+    for(let i=0;i<n;i++){ const a = i/n*Math.PI*2; let vx, vy;
+      if(heart){ const hx = 16*Math.pow(Math.sin(a),3), hy = -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)); vx = hx*.22*dpr; vy = hy*.22*dpr; }
+      else { const sp = (1.5+Math.random()*3.5)*dpr; vx = Math.cos(a)*sp; vy = Math.sin(a)*sp; }
+      parts.push({x,y,vx,vy,life:1,c,r:(1.6+Math.random()*1.6)*dpr}); } };
+  cancelAnimationFrame(yayRaf);
+  const step = now=>{
+    const el2 = now - t0;
+    if(el2 < (calm?1500:4500) && now > nextAt){ rockets.push({x:W*(.15+Math.random()*.7), y:H, vy:-(9+Math.random()*4)*dpr, ty: Math.random()<.6 ? H*(.07+Math.random()*.16) : H*(.82+Math.random()*.1)}); nextAt = now + (calm?700:260+Math.random()*320); }
+    cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.22)"; cx.fillRect(0,0,W,H);
+    cx.globalCompositeOperation = "source-over";
+    rockets = rockets.filter(r=>{ r.y += r.vy; r.vy *= .985; cx.fillStyle = "#FFFFFF"; cx.beginPath(); cx.arc(r.x,r.y,2.4*dpr,0,7); cx.fill(); if(r.y<=r.ty){ burst(r.x,r.y); return false; } return true; });
+    parts = parts.filter(p=>{ p.x += p.vx; p.y += p.vy; p.vy += .045*dpr; p.vx *= .985; p.vy *= .985; p.life -= .013;
+      cx.globalAlpha = Math.max(0,p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); return p.life>0; });
+    cx.globalAlpha = 1;
+    if(el2 < 9000 || parts.length) yayRaf = requestAnimationFrame(step); else cx.clearRect(0,0,W,H);
+  };
+  if(!calm){ burst(W*.25, H*.14); burst(W*.75, H*.18); }
+  yayRaf = requestAnimationFrame(step);
+}
+function closeYay(){
+  const el = document.getElementById("yay"); if(el.hidden) return;
+  el.classList.remove("on"); document.body.style.overflow = "";
+  setTimeout(()=>{ el.hidden = true; cancelAnimationFrame(yayRaf); document.getElementById("yayhearts").innerHTML = ""; }, 350);
+  if(yayLast && yayLast.focus) yayLast.focus({preventScroll:true});
+}
+document.getElementById("yayx").addEventListener("click", closeYay);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeYay(); });
+const MEALNAME = id => (MEALS.find(m=>m[0]===id)||[,""])[1];
 document.addEventListener("change", e=>{
-  const f=e.target.closest(".fchk"); if(f){ toggleMeal(f.dataset.m,f.checked); return; }
-  const c=e.target.closest(".chk"); if(c && c.dataset.id) toggle(c.dataset.id,c.checked);
+  const f=e.target.closest(".fchk"); if(f){ toggleMeal(f.dataset.m,f.checked); if(f.checked) celebrate(MEALNAME(f.dataset.m)+" · fatto"); return; }
+  const c=e.target.closest(".chk"); if(c && c.dataset.id){ toggle(c.dataset.id,c.checked); if(c.checked){ const s=S.find(r=>r.id===c.dataset.id); celebrate(s ? label(s)+" · "+title(s) : ""); } }
 });
 document.getElementById("strip").addEventListener("click", e=>{ const b=e.target.closest(".wk"); if(b){ selWeek=+b.dataset.w; render(); document.getElementById("wkh").scrollIntoView({behavior:"smooth",block:"start"}); }});
 document.getElementById("prev").onclick = ()=>{ if(selWeek>1){ selWeek--; render(); } };
@@ -1144,7 +1303,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-12-lunghi13";
+const APPV = "2026-12-12-festa";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
