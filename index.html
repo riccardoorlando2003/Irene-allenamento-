@@ -326,6 +326,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .yay .x:focus-visible{outline:3px solid #C2185B;outline-offset:2px}
 @media (max-width:360px){.yay h2{font-size:38px}.yay .msg{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.yay .big svg,.yay .big::before,.yay .big::after,.yay .spark{animation:none}.yay .hearts i{animation-duration:6s}}
+/* note per esercizio */
+.exn{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:3px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--h) 16%,var(--surface));font-size:13px;color:var(--ink)}
+.exn .exn-t{flex:1 1 160px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.exn .exn-t small{color:var(--muted);font-size:11.5px;margin-left:4px}
+.exnf{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.exnf textarea{width:100%;min-height:64px;resize:vertical;font:15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.exnf textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.exnf .actions{display:flex;gap:8px;flex-wrap:wrap}
+.edrow{display:flex;gap:16px;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -487,7 +496,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="what" id="yaywhat"></div>
     </div>
   </div>
-  <p class="note">Versione dell'app: 11 dic 2026 · nuova scheda upper</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · note sugli esercizi</p>
 </div>
 
 <script>
@@ -791,7 +800,7 @@ function badges(){
 function sessHTML(s, big){
   const isDone = !!done[s.id], missed = !isDone && s.date < todayIso;
   const {R,tip} = detail(s), k = kcls(s), cid = `c-${big?"t":"w"}-${s.id}`;
-  const rows = `<div class="rows">${R.map(r=>`<div class="rw${r[2]===1?" wrap":r[2]===2?" stk":""}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[3]?`<button type="button" class="ed" data-edit="${r[3]}" aria-label="Cambia il carico di ${esc(EX[r[3]].n)}">Cambia carico</button>`:""}</div>`).join("")}</div>${tip.map(t=>`<p class="tip">${esc(t)}</p>`).join("")}`;
+  const rows = `<div class="rows">${R.map(r=>`<div class="rw${r[2]===1?" wrap":r[2]===2?" stk":""}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[3]?`<button type="button" class="ed" data-edit="${r[3]}" aria-label="Cambia il carico di ${esc(EX[r[3]].n)}">Cambia carico</button>${noteHTML(r[3])}`:""}</div>`).join("")}</div>${tip.map(t=>`<p class="tip">${esc(t)}</p>`).join("")}`;
   return `<div class="sess k-${k}${isDone?" done":""}${missed?" missed":""}${big?" big":""}">
     <div class="tag" aria-hidden="true">${ICON[k]}</div>
     <div class="what"><label for="${cid}"><b>${esc(title(s))}</b><span style="color:var(--muted);font-size:12.5px">${label(s)} · ${dur(s)}${isDone?" · fatto":missed?" · non spuntato":""}</span></label>
@@ -1082,6 +1091,31 @@ function chartSVG(k, pts){
   </svg>`;
 }
 let selEx = null;
+/* ---------- note per esercizio: un promemoria per la prossima volta (es. "facile, metti 75") ---------- */
+let note = lsGet("ir-note", {}), ncol = null;
+function noteHTML(k){
+  const n = note[k];
+  if(n && n.t) return `<div class="exn" data-nbox="${k}"><span class="exn-t">📝 ${esc(n.t)}<small>${n.data?fmtData(n.data):""}</small></span><button type="button" class="ed" data-note="${k}" aria-label="Modifica la nota di ${esc(EX[k].n)}">Modifica nota</button></div>`;
+  return `<button type="button" class="ed" data-note="${k}" data-nbox="${k}" aria-label="Aggiungi una nota a ${esc(EX[k].n)}">Aggiungi nota</button>`;
+}
+function noteForm(k){
+  const n = note[k];
+  return `<div class="exnf" data-nf="${k}"><textarea maxlength="300" aria-label="Nota per ${esc(EX[k].n)}" placeholder="Es. facile: la prossima volta 75 kg">${n&&n.t?esc(n.t):""}</textarea><div class="actions"><button type="button" class="btn solid" data-nsave>Salva nota</button>${n&&n.t?`<button type="button" class="btn" data-ndel>Cancella nota</button>`:""}<button type="button" class="btn" data-ncancel>Annulla</button></div></div>`;
+}
+function saveNote(k, txt){
+  txt = (txt||"").trim();
+  if(txt) note[k] = {t:txt, data:todayIso}; else delete note[k];
+  lsSet("ir-note", note); renderAll();
+  if(ncol) (txt ? ncol.doc(k).set(note[k]) : ncol.doc(k).delete()).catch(()=>setNote("Non sono riuscito a salvare la nota online. Resta su questo dispositivo."));
+}
+document.addEventListener("click", e=>{
+  const nb = e.target.closest("[data-note]");
+  if(nb){ const k = nb.dataset.note, box = nb.closest("[data-nbox]") || nb; box.outerHTML = noteForm(k); const ta = document.querySelector(`[data-nf="${k}"] textarea`); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+  const f = e.target.closest(".exnf"); if(!f) return;
+  if(e.target.closest("[data-nsave]")) saveNote(f.dataset.nf, f.querySelector("textarea").value);
+  else if(e.target.closest("[data-ndel]")) saveNote(f.dataset.nf, "");
+  else if(e.target.closest("[data-ncancel]")) renderAll();
+});
 function renderProg(){
   const grp = {U:"Upper · martedì",A:"Lower A · mercoledì",B:"Lower B · venerdì"};
   const up = EXK.filter(k=>{ const ps=serie(k); return ps.length>1 && ps[ps.length-1].kg>ps[0].kg; }).length;
@@ -1095,7 +1129,7 @@ function renderProg(){
       else if(ps.length===1) sum = `Parti da <b>${kgs(ps[0].kg)} kg</b>. Il grafico cresce ogni volta che salvi un carico nuovo.`;
       else { const a=ps[0].kg, b=ps[ps.length-1].kg; sum = `Da <b>${kgs(a)}</b> a <b>${kgs(b)} kg</b>${b!==a?` (${b>a?"+":""}${Math.round((b-a)/a*100)}%)`:""} · tocca un punto per la data`; }
       const le = lastEdit(k);
-      row += `<div class="ppanel">${ps.length?chartSVG(k,ps):""}<p class="ptip" id="ptip">${sum}</p>${exForm(k,false)}${le?`<button type="button" class="x" data-undo="${k}">Elimina l'ultima modifica (${fmtData(le.data)})</button>`:""}</div>`;
+      row += `<div class="ppanel">${ps.length?chartSVG(k,ps):""}<p class="ptip" id="ptip">${sum}</p>${noteHTML(k)}${exForm(k,false)}${le?`<button type="button" class="x" data-undo="${k}">Elimina l'ultima modifica (${fmtData(le.data)})</button>`:""}</div>`;
     }
     return row;
   }).join("")).join("");
@@ -1288,6 +1322,13 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
     if(mfirst){ mfirst=false; if(snap.empty && misure.length){ misure.forEach(m=>{ const {id,...data}=m; mcol.doc(id).set(data).catch(()=>{}); }); return; } }
     misure = remote; lsSet("ir-misure",misure); renderAll();
   }, ()=>{});
+  ncol = db.collection("note");
+  let nfirst = true;
+  ncol.onSnapshot(snap=>{
+    const remote = {}; snap.docs.forEach(d=>{ const v=d.data(); if(v&&v.t) remote[d.id]=v; });
+    if(nfirst){ nfirst=false; Object.keys(note).forEach(k=>{ if(!remote[k]){ remote[k]=note[k]; ncol.doc(k).set(note[k]).catch(()=>{}); } }); }
+    note = remote; lsSet("ir-note",note); if(!document.querySelector(".exnf")) renderAll();
+  }, ()=>{});
   let pfirst = true;
   pcol.onSnapshot(snap=>{
     const remote = {}; snap.docs.forEach(d=>{ remote[d.id]=d.data()||{}; });
@@ -1307,7 +1348,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-12-upper";
+const APPV = "2026-12-13-note";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
