@@ -496,7 +496,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="what" id="yaywhat"></div>
     </div>
   </div>
-  <p class="note">Versione dell'app: 11 dic 2026 · note sugli esercizi</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · nuovi giorni</p>
 </div>
 
 <script>
@@ -588,8 +588,9 @@ function phaseName(w){
   if(wr===12) return "Vacanza";
   return wr>=15 ? "Base" : wr>=11 ? "Costruzione" : wr>=7 ? "Sviluppo" : wr>=2 ? "Specifico mezza" : "Avvicinamento alla gara";
 }
-const RESTTXT = {3:"Riposo. Se vuoi: camminata facile o mobilità",5:"Riposo. Se preferisci, la corsa del weekend puoi farla oggi invece di domenica"};
-const RESTHM = {2:"Riposo: settimana della gara, niente gambe in sala. Al massimo 15' di mobilità",4:"Riposo. Gambe fresche per domenica",3:"Riposo. Se vuoi: camminata facile o mobilità",5:"Riposo. Il lungo resta domenica: se proprio non puoi, spostalo a oggi"};
+const NUOVI_GIORNI = "2026-12-14", MOVE = {U:0, E:2}, ORD = ["C","E","L","G","U","A","B"];
+const RESTTXT = {1:"Riposo. Se vuoi: camminata facile o mobilità",3:"Riposo. Se vuoi: camminata facile o mobilità",5:"Riposo. Se preferisci, la corsa del weekend puoi farla oggi invece di domenica"};
+const RESTHM = {1:"Riposo. Se vuoi: camminata facile o mobilità",2:"Riposo: settimana della gara, niente gambe in sala. Al massimo 15' di mobilità",4:"Riposo. Gambe fresche per domenica",3:"Riposo. Se vuoi: camminata facile o mobilità",5:"Riposo. Il lungo resta domenica: se proprio non puoi, spostalo a oggi"};
 const RUN = {
   2:["10' facili + 6 × (1' sostenuto + 2' facili) + 5' facili",33],
   3:["10' facili + 5 × (2' sostenuto + 2' facili) + 5' facili",35],
@@ -681,7 +682,14 @@ function buildPlan(){
   START = parse(piano.inizio); S=[]; byDate={};
   const g = dayDiff(START, parse(GARA)), gw = Math.floor(g/7)+1;
   HM = g>=0 && gw>=13 && gw<=26; NW = HM ? gw : 12; GDAY = g%7;
-  for(let w=1;w<=NW;w++) slotsOf(w).forEach(([d,k])=>{ const date=iso(addDays(START,(w-1)*7+d)); if(HM && inVac(date)) return; const s={id:`${piano.ciclo}-${w}-${d}`,date,w,k}; S.push(s); (byDate[date] ||= []).push(s); });
+  for(let w=1;w<=NW;w++){
+    /* dal 14 dic 2026 (chiesto da Ric): upper il lunedì insieme alla corsa, corsa facile il mercoledì insieme al Lower A.
+       Le sedute spostate hanno un id nuovo, così non si confondono con quelle già nello stesso giorno; le settimane passate restano com'erano. */
+    const nuovi = iso(addDays(START,(w-1)*7)) >= NUOVI_GIORNI;
+    slotsOf(w).map(([d,k])=>{ const nd = nuovi ? (MOVE[k] ?? d) : d; return [nd, k, nd!==d]; })
+      .sort((a,b)=>a[0]-b[0] || ORD.indexOf(a[1])-ORD.indexOf(b[1]))
+      .forEach(([d,k,mv])=>{ const date=iso(addDays(START,(w-1)*7+d)); if(HM && inVac(date)) return; const s={id:`${piano.ciclo}-${w}-${d}${mv?k:""}`,date,w,k}; S.push(s); (byDate[date] ||= []).push(s); });
+  }
 }
 const isTest = s => s.k==="G" || (s.k==="C" && isTestW(s.w)) || (SALA.includes(s.k) && isScaricoW(s.w));
 const kcls = s => isTest(s) ? "T" : (s.k==="C"||s.k==="L"||s.k==="E") ? "C" : "F";
@@ -747,7 +755,7 @@ function detail(s){
     R.push(["Facile · 3–4/10", Z.facile()+"/km"]);
     if(HME[wrOf(s.w)][1]) R.push(["Allunghi · 8/10", Z.allungo()+"/km"]);
     if(wrOf(s.w)===11) tip.push("Prima corsa dopo la vacanza: piano, ascolta le gambe. Lunedì prossimo il test 3 km dice da dove ripartiamo.");
-    else tip.push("Corsa di recupero tra le due sedute di gambe: davvero facile. Se le gambe sono pesanti dal Lower A, accorciala o falla in bici/ellittica.");
+    else tip.push("Corsa davvero facile, lo stesso giorno del Lower A: meglio prima la corsa e poi la sala, o in due momenti diversi della giornata. Se le gambe sono pesanti, accorciala.");
   } else if(s.k==="G"){
     const gp = hmPace();
     R.push(["Stima arrivo", mmss(hmTime())],["Primi 5 km", "circa "+mmss(gp*1.03)+"/km"],["Dal 5° al 18° km", Z.gara()+"/km"],["Ultimi 3 km", "a sensazione"]);
@@ -1117,7 +1125,7 @@ document.addEventListener("click", e=>{
   else if(e.target.closest("[data-ncancel]")) renderAll();
 });
 function renderProg(){
-  const grp = {U:"Upper · martedì",A:"Lower A · mercoledì",B:"Lower B · venerdì"};
+  const grp = {U:"Upper · lunedì",A:"Lower A · mercoledì",B:"Lower B · venerdì"};
   const up = EXK.filter(k=>{ const ps=serie(k); return ps.length>1 && ps[ps.length-1].kg>ps[0].kg; }).length;
   document.getElementById("pcount").textContent = up ? `${up} ${up===1?"esercizio salito":"esercizi saliti"}` : "";
   document.getElementById("plist").innerHTML = SALA.map(g=>`<div class="pgrp">${grp[g]}</div>`+EXK.filter(k=>EX[k].d===g).map(k=>{
@@ -1348,7 +1356,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-13-note";
+const APPV = "2026-12-14-giorni";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
