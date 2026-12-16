@@ -335,6 +335,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .exnf textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .exnf .actions{display:flex;gap:8px;flex-wrap:wrap}
 .edrow{display:flex;gap:16px;flex-wrap:wrap}
+/* commenti di Claude alle corse fatte */
+.coach{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));font-size:13px;line-height:1.45}
+.coach h4{font:700 13px var(--body);margin:0 0 2px;color:var(--accent);letter-spacing:.02em}
+.coach .cd{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.coach ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.coach .cnum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.coach .cnum div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center}
+.coach .cnum b{display:block;font:700 16px var(--display)}
+.coach .cnum span{font-size:10.5px;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -496,7 +505,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="what" id="yaywhat"></div>
     </div>
   </div>
-  <p class="note">Versione dell'app: 11 dic 2026 · nuovi giorni</p>
+  <p class="note">Versione dell'app: 11 dic 2026 · commento corsa 16 dic</p>
 </div>
 
 <script>
@@ -804,11 +813,31 @@ function badges(){
   ] : []);
 }
 
+/* ---------- commenti alle corse fatte (data|tipo di seduta), scritti da Claude sui dati dell'orologio ---------- */
+const COMMENTI = {
+  "2026-12-16|E": {
+    t: "Commento alla corsa di oggi",
+    d: "mer 16 dic · 5,01 km in 30:28 (dati Garmin/Strava)",
+    num: [["6:04","/km medio"],["30:25","record 5 km"],["183","FC media"],["5:41","ultimo km"]],
+    p: [
+      "Nuovo record personale sui 5 km: 30:25, 17 secondi meglio di prima. Bravissima!",
+      "Gestione ottima: 6:15, 6:10, 6:08, 6:09 e ultimo km in 5:41. Partenza controllata e finale in spinta, proprio come andrà fatto in gara.",
+      "Però oggi in programma c'era una corsa facile di recupero, e con frequenza media 183 e massima 203 è stata una corsa impegnativa, quasi un test.",
+      "Le corse facili devono restare facili, a ritmo di chiacchiera: costruiscono la resistenza per la mezza senza stancarti per il lungo di domenica. Due corse dure a settimana sono già il massimo.",
+      "Questo passo dice che sei più veloce dei ritmi segnati nell'app: se non l'hai ancora fatto, scrivi il tempo del tuo ultimo test 3 km in I miei dati, così ritmi e stima della mezza si aggiornano.",
+      "Oggi c'è anche il Lower A: se le gambe sono pesanti, fai una serie in meno per esercizio."
+    ]
+  }
+};
+function coachHTML(s){
+  const c = COMMENTI[s.date+"|"+s.k]; if(!c) return "";
+  return `<div class="coach"><h4>💬 ${esc(c.t)}</h4><div class="cd">${esc(c.d)}</div>${c.num?`<div class="cnum">${c.num.map(n=>`<div><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join("")}</div>`:""}<ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
 /* ---------- render allenamenti ---------- */
 function sessHTML(s, big){
   const isDone = !!done[s.id], missed = !isDone && s.date < todayIso;
   const {R,tip} = detail(s), k = kcls(s), cid = `c-${big?"t":"w"}-${s.id}`;
-  const rows = `<div class="rows">${R.map(r=>`<div class="rw${r[2]===1?" wrap":r[2]===2?" stk":""}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[3]?`<button type="button" class="ed" data-edit="${r[3]}" aria-label="Cambia il carico di ${esc(EX[r[3]].n)}">Cambia carico</button>${noteHTML(r[3])}`:""}</div>`).join("")}</div>${tip.map(t=>`<p class="tip">${esc(t)}</p>`).join("")}`;
+  const rows = `<div class="rows">${R.map(r=>`<div class="rw${r[2]===1?" wrap":r[2]===2?" stk":""}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[3]?`<button type="button" class="ed" data-edit="${r[3]}" aria-label="Cambia il carico di ${esc(EX[r[3]].n)}">Cambia carico</button>${noteHTML(r[3])}`:""}</div>`).join("")}</div>${tip.map(t=>`<p class="tip">${esc(t)}</p>`).join("")}${coachHTML(s)}`;
   return `<div class="sess k-${k}${isDone?" done":""}${missed?" missed":""}${big?" big":""}">
     <div class="tag" aria-hidden="true">${ICON[k]}</div>
     <div class="what"><label for="${cid}"><b>${esc(title(s))}</b><span style="color:var(--muted);font-size:12.5px">${label(s)} · ${dur(s)}${isDone?" · fatto":missed?" · non spuntato":""}</span></label>
@@ -1356,7 +1385,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-14-giorni";
+const APPV = "2026-12-16-commento";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
