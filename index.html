@@ -824,7 +824,7 @@ const COMMENTI = {
       "Gestione ottima: 6:15, 6:10, 6:08, 6:09 e ultimo km in 5:41. Partenza controllata e finale in spinta, proprio come andrà fatto in gara.",
       "Però oggi in programma c'era una corsa facile di recupero, e con frequenza media 183 e massima 203 è stata una corsa impegnativa, quasi un test.",
       "Le corse facili devono restare facili, a ritmo di chiacchiera: costruiscono la resistenza per la mezza senza stancarti per il lungo di domenica. Due corse dure a settimana sono già il massimo.",
-      "Questo passo dice che sei più veloce dei ritmi segnati nell'app: se non l'hai ancora fatto, scrivi il tempo del tuo ultimo test 3 km in I miei dati, così ritmi e stima della mezza si aggiornano.",
+      "Il ritmo facile giusto per te è quello che vedi qui sopra, calcolato dal tuo test 3 km: oggi sei andata molto più veloce. Nelle corse facili guarda quello, o la frequenza: sotto i 160 circa.",
       "Oggi c'è anche il Lower A: se le gambe sono pesanti, fai una serie in meno per esercizio."
     ]
   }
@@ -1385,7 +1385,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-16-commento";
+const APPV = "2026-12-16-commento2";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
