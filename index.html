@@ -822,9 +822,9 @@ const COMMENTI = {
     p: [
       "Nuovo record personale sui 5 km: 30:25, 17 secondi meglio di prima. Bravissima!",
       "Gestione ottima: 6:15, 6:10, 6:08, 6:09 e ultimo km in 5:41. Partenza controllata e finale in spinta, proprio come andrà fatto in gara.",
-      "Però oggi in programma c'era una corsa facile di recupero, e con frequenza media 183 e massima 203 è stata una corsa impegnativa, quasi un test.",
-      "Le corse facili devono restare facili, a ritmo di chiacchiera: costruiscono la resistenza per la mezza senza stancarti per il lungo di domenica. Due corse dure a settimana sono già il massimo.",
-      "Dal tuo test del 10 dicembre (3 km in 17:24) il ritmo facile è 7:05/km o più lento: oggi a 6:04 eri al ritmo sostenuto (6:02–6:19), quasi un minuto al km più veloce. Nelle corse facili tieni quel ritmo, o la frequenza sotto i 160 circa.",
+      "Oggi al posto della corsa facile hai scelto di spingere: con il lungo di domenica di soli 45' e due giorni di recupero prima, ci sta. Frequenza media 183 e massima 203 dicono che è stata una corsa tirata, quasi un test.",
+      "Dal tuo test del 10 dicembre (3 km in 17:24) il ritmo facile è 7:05/km o più lento: oggi a 6:04 eri sul ritmo sostenuto (6:02–6:19).",
+      "Va bene farlo ogni tanto. Quando da gennaio i lunghi passano l'ora, però, tieni facile la corsa del mercoledì: il lunedì hai già la seduta di qualità, e il lungo vale di più se ci arrivi fresca.",
       "Oggi c'è anche il Lower A: se le gambe sono pesanti, fai una serie in meno per esercizio."
     ]
   }
@@ -1385,7 +1385,7 @@ buildPlan(); today=new Date(); todayIso=iso(today); route(); renderAll();
 
 <script>
 /* Aggiornamento automatico: all'apertura e quando l'app torna in primo piano controlla se su internet c'è una versione nuova e, se sì, ricarica. */
-const APPV = "2026-12-16-commento3";
+const APPV = "2026-12-16-commento4";
 let checking = false;
 async function checkUpd(){
   if(checking || !navigator.onLine) return; checking = true;
